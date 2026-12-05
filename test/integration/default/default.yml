@@ -9,6 +9,26 @@
   vars:
     harden_apache_testing: true
   pre_tasks:
+    - name: Debian | Refresh apt cache
+      ansible.builtin.apt:
+        update_cache: yes
+        cache_valid_time: 3600
+      when: ansible_facts['os_family'] == "Debian"
+    - name: Debug | var ansible_facts['virtualization_type']
+      ansible.builtin.debug:
+        var: ansible_facts['virtualization_type']
+    - name: RedHat | Ensure ps is present
+      ansible.builtin.package:
+        name:
+          - procps-ng
+        state: present
+      when: ansible_facts['os_family'] == "RedHat" and ansible_facts['distribution_major_version'] | int >= 8
+    - name: Debian | Ensure ps is present
+      ansible.builtin.package:
+        name:
+          - procps
+        state: present
+      when: ansible_facts['os_family'] == "Debian"
     - name: Ubuntu | Set fact
       ansible.builtin.set_fact:
         harden_apache_modsecurity_lines:
