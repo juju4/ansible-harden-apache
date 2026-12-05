@@ -8,7 +8,5 @@
     sysctl_set: yes
     state: present
     reload: yes
-  when: >
-    not (ansible_facts['virtualization_type'] is defined and
-          (ansible_facts['virtualization_type'] == "lxc" or ansible_facts['virtualization_type'] == "docker")
-        )
+  when:
+    - not is_container|bool
